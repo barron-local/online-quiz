@@ -255,4 +255,52 @@ test.describe('ระบบแบบทดสอบออนไลน์ (E2E Te
     // ปิด Modal
     await page.getByRole('button', { name: 'ปิดหน้าต่าง' }).click();
   });
+
+  test('6. ทดสอบการทำข้อสอบตอบเพียง 49 ข้อ (เว้นข้อ 50 ไว้) แล้วยืนยันส่งข้อสอบ', async ({ page }) => {
+    await page.goto('/');
+
+    const studentId49 = `std49-${Date.now().toString().slice(-4)}`;
+    await page.getByPlaceholder('กรอกชื่อ - นามสกุล').fill('นายทดสอบ ตอบถึงข้อสี่สิบเก้า');
+    await page.getByPlaceholder('กรอกรหัสนักศึกษา / รหัสประจำตัว').fill(studentId49);
+    await page.getByPlaceholder('กรอกระดับชั้น').fill('ปวส. 2');
+    await page.getByPlaceholder('กรอกกลุ่มเรียน').fill('กลุ่ม 49');
+    await page.getByRole('button', { name: 'เริ่มทำแบบทดสอบ' }).click();
+
+    // ตอบข้อ 1 ถึงข้อ 49 (รวม 49 ข้อ) โดยเลือกตัวเลือก ก ทุกข้อ
+    for (let q = 1; q <= 49; q++) {
+      // คลิกตัวเลือกแรก (ก)
+      await page.locator('.notion-choice-item').first().click();
+      
+      // กดข้อถัดไป
+      await page.getByRole('button', { name: 'ข้อถัดไป' }).click();
+    }
+
+    // ตอนนี้มาถึงข้อ 50 (ไม่ตอบข้อ 50)
+    await expect(page.getByText('50. ข้อใดคือการวิเคราะห์และออกแบบซ้ำ')).toBeVisible();
+
+    // ปุ่ม "ส่งคำตอบทั้งหมด" ต้องแสดงขึ้นมาแทนปุ่มข้อถัดไป
+    const submitBtn = page.getByRole('button', { name: 'ส่งคำตอบทั้งหมด' });
+    await expect(submitBtn).toBeVisible();
+    await submitBtn.click();
+
+    // Modal แจ้งเตือนยืนยันการส่งข้อสอบต้องแสดงขึ้น
+    await expect(page.getByText('ยืนยันการส่งข้อสอบ')).toBeVisible();
+    await expect(page.getByText('ตอบแล้ว: 49 ข้อ')).toBeVisible();
+    await expect(page.getByText('ยังไม่ตอบ: 1 ข้อ')).toBeVisible();
+
+    // ตรวจสอบกล่องเตือนว่าระบุข้อ 50 ชัดเจน
+    await expect(page.getByText('คุณยังไม่ได้ตอบอีก 1 ข้อ:')).toBeVisible();
+    await expect(page.getByText('ข้อที่ยังไม่ได้ทำ: 50')).toBeVisible();
+
+    // กดยืนยันส่งข้อสอบ
+    await page.getByRole('button', { name: 'ยืนยันส่งข้อสอบ' }).click();
+
+    // ตรวจสอบว่ามาถึงหน้าสรุปผลการสอบ
+    await expect(page.locator('.notion-h1')).toHaveText('สรุปผลการสอบ');
+    await expect(page.getByText('นายทดสอบ ตอบถึงข้อสี่สิบเก้า')).toBeVisible();
+
+    // หน้าผลสอบต้องแสดงตาราง 5 หน่วยครบถ้วน
+    await expect(page.getByText('หน่วยที่ 1 การพัฒนาระบบสารสนเทศ')).toBeVisible();
+    await expect(page.getByText('หน่วยที่ 5 โมเดลที่ใช้จัดแบบเชิงวัตถุ')).toBeVisible();
+  });
 });
