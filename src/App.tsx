@@ -330,7 +330,7 @@ export function App() {
       {/* --- PAGE 1: NOTION FORM PAGE --- */}
       {step === 'register' && (
         <div>
-          <div className="notion-page-icon" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div className="notion-page-icon" style={{ display: 'inline-flex', alignItems: 'center' }}>
             <FileEdit size={32} style={{ color: '#37352f' }} />
           </div>
           <h1 className="notion-h1" style={{ marginBottom: '20px' }}>แบบทดสอบหลังเรียน</h1>
@@ -524,7 +524,7 @@ export function App() {
       {/* --- PAGE 3: NOTION RESULT PAGE --- */}
       {step === 'result' && submissionResult && (
         <div>
-          <div className="notion-page-icon" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div className="notion-page-icon" style={{ display: 'inline-flex', alignItems: 'center' }}>
             <BarChart3 size={32} style={{ color: '#2383e2' }} />
           </div>
           <h1 className="notion-h1">สรุปผลการสอบ</h1>
