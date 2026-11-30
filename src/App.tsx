@@ -440,7 +440,7 @@ export function App() {
                       type="text"
                       className="notion-text-input"
                       style={{ marginTop: '8px' }}
-                      placeholder="ระบุระดับชั้น เช่น ปวส.พิเศษ"
+                      placeholder="ระบุระดับชั้น"
                       value={customGrade}
                       onChange={(e) => setCustomGrade(e.target.value)}
                       required
@@ -475,7 +475,7 @@ export function App() {
                       type="text"
                       className="notion-text-input"
                       style={{ marginTop: '8px' }}
-                      placeholder="ระบุกลุ่มเรียน เช่น กลุ่ม 5 หรือ IT101"
+                      placeholder="ระบุกลุ่มเรียน"
                       value={customRoom}
                       onChange={(e) => setCustomRoom(e.target.value)}
                       required
