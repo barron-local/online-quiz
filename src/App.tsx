@@ -603,29 +603,31 @@ export function App() {
               เมื่อส่งแล้ว ระบบจะตรวจคำตอบและบันทึกคะแนนทันที โดยไม่สามารถแก้ไขคำตอบได้อีก
             </p>
 
-            <div className="notion-callout" style={{ marginBottom: '16px' }}>
-              <span className="notion-callout-icon" style={{ display: 'inline-flex', alignItems: 'center' }}>
-                <Info size={16} style={{ color: '#2383e2' }} />
-              </span>
-              <div style={{ fontSize: '13px' }}>
-                ตอบแล้ว: <strong>{answeredCount} ข้อ</strong> | ยังไม่ตอบ: <strong style={{ color: unansweredCount > 0 ? '#dc2626' : '#16a34a' }}>{unansweredCount} ข้อ</strong>
-              </div>
-            </div>
+            {unansweredCount > 0 ? (
+              <>
+                <div className="notion-callout" style={{ marginBottom: '16px' }}>
+                  <span className="notion-callout-icon" style={{ display: 'inline-flex', alignItems: 'center' }}>
+                    <Info size={16} style={{ color: '#2383e2' }} />
+                  </span>
+                  <div style={{ fontSize: '13px' }}>
+                    ตอบแล้ว: <strong>{answeredCount} ข้อ</strong> | ยังไม่ตอบ: <strong style={{ color: '#dc2626' }}>{unansweredCount} ข้อ</strong>
+                  </div>
+                </div>
 
-            {unansweredCount > 0 && (
-              <div style={{ background: '#fef2f2', border: '1px solid #fee2e2', borderRadius: '4px', padding: '10px 12px', marginBottom: '16px', fontSize: '13px', color: '#b91c1c' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600, marginBottom: '4px' }}>
-                  <AlertTriangle size={14} />
-                  <span>คุณยังไม่ได้ตอบอีก {unansweredCount} ข้อ:</span>
+                <div style={{ background: '#fef2f2', border: '1px solid #fee2e2', borderRadius: '4px', padding: '10px 12px', marginBottom: '16px', fontSize: '13px', color: '#b91c1c' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600, marginBottom: '4px' }}>
+                    <AlertTriangle size={14} />
+                    <span>คุณยังไม่ได้ตอบอีก {unansweredCount} ข้อ:</span>
+                  </div>
+                  <div style={{ fontSize: '12px', color: '#dc2626', lineHeight: 1.5 }}>
+                    ข้อที่ยังไม่ได้ทำ: {QUESTIONS_DATA.filter((q) => !userAnswers[q.id]).map((q) => q.id).join(', ')}
+                  </div>
+                  <div style={{ fontSize: '11px', color: '#7f1d1d', marginTop: '4px' }}>
+                    * หากยืนยันส่งข้อสอบตอนนี้ ข้อที่ไม่ได้ตอบจะได้รับ 0 คะแนน
+                  </div>
                 </div>
-                <div style={{ fontSize: '12px', color: '#dc2626', lineHeight: 1.5 }}>
-                  ข้อที่ยังไม่ได้ทำ: {QUESTIONS_DATA.filter((q) => !userAnswers[q.id]).map((q) => q.id).join(', ')}
-                </div>
-                <div style={{ fontSize: '11px', color: '#7f1d1d', marginTop: '4px' }}>
-                  * หากยืนยันส่งข้อสอบตอนนี้ ข้อที่ไม่ได้ตอบจะได้รับ 0 คะแนน
-                </div>
-              </div>
-            )}
+              </>
+            ) : null}
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
               <button

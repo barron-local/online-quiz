@@ -159,9 +159,8 @@ test.describe('ระบบแบบทดสอบออนไลน์ (E2E Te
     // อยู่ที่ข้อ 50 กดส่งคำตอบ
     await page.getByRole('button', { name: 'ส่งคำตอบทั้งหมด' }).click();
 
-    // Modal ยืนยันต้องแสดง ตอบแล้ว 50 ข้อ ยังไม่ตอบ 0 ข้อ
-    await expect(page.getByText('ตอบแล้ว: 50 ข้อ')).toBeVisible();
-    await expect(page.getByText('ยังไม่ตอบ: 0 ข้อ')).toBeVisible();
+    // Modal ยืนยันต้องแสดงหัวข้อ
+    await expect(page.getByText('ยืนยันการส่งข้อสอบ')).toBeVisible();
 
     await page.getByRole('button', { name: 'ยืนยันส่งข้อสอบ' }).click();
 
