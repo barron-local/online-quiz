@@ -186,7 +186,7 @@ test.describe('ระบบแบบทดสอบออนไลน์ (E2E Te
   test('5. ตรวจจับการโกง (สลับแท็บ, พับหน้าจอ, คลิกออกนอกหน้าต่าง, PrintScreen, DevTools, คลิกขวา) และรายงานหน้าครู', async ({ page }) => {
     await page.goto('/');
 
-    const testStudentId = `cheat-${Date.now().toString().slice(-4)}`;
+    const testStudentId = `${Date.now().toString().slice(-6)}`;
     await page.getByPlaceholder('กรอกชื่อ - นามสกุล').fill('นายตรวจจับ พฤติกรรมต้องสงสัย');
     await page.getByPlaceholder('กรอกรหัสนักศึกษา / รหัสประจำตัว').fill(testStudentId);
     await page.getByPlaceholder('กรอกระดับชั้น').fill('ปวส. 2');
@@ -258,7 +258,7 @@ test.describe('ระบบแบบทดสอบออนไลน์ (E2E Te
   test('6. ทดสอบการทำข้อสอบตอบเพียง 49 ข้อ (เว้นข้อ 50 ไว้) แล้วยืนยันส่งข้อสอบ', async ({ page }) => {
     await page.goto('/');
 
-    const studentId49 = `std49-${Date.now().toString().slice(-4)}`;
+    const studentId49 = `${Date.now().toString().slice(-6)}`;
     await page.getByPlaceholder('กรอกชื่อ - นามสกุล').fill('นายทดสอบ ตอบถึงข้อสี่สิบเก้า');
     await page.getByPlaceholder('กรอกรหัสนักศึกษา / รหัสประจำตัว').fill(studentId49);
     await page.getByPlaceholder('กรอกระดับชั้น').fill('ปวส. 2');

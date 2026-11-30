@@ -374,10 +374,16 @@ export function App() {
                 <div className="notion-property-value">
                   <input
                     type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
                     className="notion-text-input"
-                    placeholder="กรอกรหัสนักศึกษา / รหัสประจำตัว"
+                    placeholder="กรอกรหัสนักศึกษา / รหัสประจำตัว (ตัวเลขเท่านั้น)"
                     value={student.studentId}
-                    onChange={(e) => setStudent({ ...student, studentId: e.target.value })}
+                    onChange={(e) => {
+                      // กรองให้พิมพ์ได้เฉพาะตัวเลข 0-9 เท่านั้น
+                      const onlyDigits = e.target.value.replace(/\D/g, '');
+                      setStudent({ ...student, studentId: onlyDigits });
+                    }}
                     required
                   />
                 </div>
