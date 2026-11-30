@@ -526,26 +526,44 @@ export function App() {
       {/* --- PAGE 3: NOTION RESULT PAGE --- */}
       {step === 'result' && submissionResult && (
         <div>
-          <div className="notion-page-icon" style={{ display: 'inline-flex', alignItems: 'center' }}>
-            <BarChart3 size={32} style={{ color: '#2383e2' }} />
+          <div style={{ display: 'inline-flex', padding: '10px', background: '#f0f7ff', borderRadius: '6px', color: '#2383e2', marginBottom: '14px', border: '1px solid #d0e7fd' }}>
+            <BarChart3 size={24} />
           </div>
           <h1 className="notion-h1">สรุปผลการสอบ</h1>
-          <div className="notion-meta">
-            {submissionResult.fullName} • รหัส {submissionResult.studentId} • {submissionResult.gradeLevel} กลุ่ม {submissionResult.room}
+          <div className="notion-meta" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginTop: '8px' }}>
+            <span style={{ fontWeight: 600, color: '#37352f' }}>{submissionResult.fullName}</span>
+            <span style={{ color: '#d3d3d0' }}>•</span>
+            <span style={{ 
+              display: 'inline-flex', 
+              alignItems: 'center', 
+              gap: '4px', 
+              padding: '2px 8px', 
+              borderRadius: '4px', 
+              background: '#f7f6f3', 
+              border: '1px solid #e9e9e7', 
+              fontSize: '12px', 
+              color: '#555450' 
+            }}>
+              รหัส {submissionResult.studentId}
+            </span>
+            <span style={{ color: '#d3d3d0' }}>•</span>
+            <span style={{ color: '#787774', fontSize: '13px' }}>
+              {submissionResult.gradeLevel} (กลุ่ม {submissionResult.room})
+            </span>
           </div>
 
           {/* Score Properties List */}
-          <div className="notion-properties" style={{ margin: '20px 0' }}>
-            <div className="notion-property-row">
-              <div className="notion-property-label">คะแนนรวม</div>
-              <div className="notion-property-value" style={{ fontWeight: 600, fontSize: '16px' }}>
-                {submissionResult.totalScore} / 50 คะแนน
+          <div className="notion-properties" style={{ margin: '24px 0', border: '1px solid #e9e9e7', borderRadius: '6px', padding: '16px 20px', background: '#fafafa' }}>
+            <div className="notion-property-row" style={{ minHeight: '32px' }}>
+              <div className="notion-property-label" style={{ fontWeight: 500 }}>คะแนนรวม</div>
+              <div className="notion-property-value" style={{ fontWeight: 700, fontSize: '18px', color: '#37352f' }}>
+                {submissionResult.totalScore} <span style={{ fontSize: '13px', fontWeight: 400, color: '#9b9a97' }}>/ 50 คะแนน</span>
               </div>
             </div>
 
-            <div className="notion-property-row">
-              <div className="notion-property-label">คิดเป็นร้อยละ</div>
-              <div className="notion-property-value" style={{ fontWeight: 600, color: '#2383e2' }}>
+            <div className="notion-property-row" style={{ minHeight: '32px' }}>
+              <div className="notion-property-label" style={{ fontWeight: 500 }}>คิดเป็นร้อยละ</div>
+              <div className="notion-property-value" style={{ fontWeight: 700, fontSize: '18px', color: '#2383e2' }}>
                 {submissionResult.percentage}%
               </div>
             </div>
