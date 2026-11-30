@@ -758,7 +758,7 @@ export function App() {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
                 <span style={{ color: '#787774' }}>สถานะการส่งรายงาน:</span>
                 <span style={{ fontWeight: 500, color: showCheatWarning.isGrace ? '#d97706' : '#dc2626' }}>
-                  {showCheatWarning.isGrace ? `เตือนครั้งที่ ${showCheatWarning.graceCount || 1}` : 'บันทึกรายงานไปยังหน้าอาจารย์แล้ว'}
+                  {showCheatWarning.isGrace ? `เตือนครั้งที่ ${showCheatWarning.graceCount || 1}` : 'บันทึกรายงานไปยังอาจารย์แล้ว'}
                 </span>
               </div>
               {!showCheatWarning.isGrace && (
