@@ -134,6 +134,51 @@ body {
   flex: 1;
 }
 
+/* Mobile & Small Screen Adaptations */
+@media (max-width: 600px) {
+  .notion-property-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-height: auto;
+    margin-bottom: 10px;
+  }
+
+  .notion-property-label {
+    width: 100%;
+    font-size: 13px;
+  }
+
+  .notion-property-value {
+    width: 100%;
+  }
+
+  .notion-h1 {
+    font-size: 24px;
+  }
+
+  .notion-choice-item {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  .notion-choice-key {
+    width: 20px;
+    height: 20px;
+    font-size: 11px;
+  }
+
+  .notion-nav-actions {
+    flex-direction: column-reverse;
+    gap: 8px;
+  }
+
+  .notion-nav-actions button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
 .notion-text-input {
   width: 100%;
   border: 1px solid var(--border-hover);

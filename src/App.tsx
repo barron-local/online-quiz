@@ -514,7 +514,7 @@ export function App() {
           </div>
 
           {/* Footer Controls */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '16px', borderTop: '1px solid #e9e9e7' }}>
+          <div className="notion-nav-actions" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '16px', borderTop: '1px solid #e9e9e7' }}>
             <button
               type="button"
               className="notion-btn-ghost"
