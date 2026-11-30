@@ -36,6 +36,9 @@ export function App() {
     room: '',
   });
 
+  const [studentIdError, setStudentIdError] = useState<string | null>(null);
+  const studentIdErrorTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
   const [currentIndex, setCurrentIndex] = useState(0);
   const [userAnswers, setUserAnswers] = useState<Record<number, 'ก' | 'ข' | 'ค' | 'ง'>>({});
   const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -377,15 +380,33 @@ export function App() {
                     inputMode="numeric"
                     pattern="[0-9]*"
                     className="notion-text-input"
+                    style={{ borderColor: studentIdError ? '#ef4444' : undefined }}
                     placeholder="กรอกรหัสนักศึกษา / รหัสประจำตัว"
                     value={student.studentId}
                     onChange={(e) => {
-                      // กรองให้พิมพ์ได้เฉพาะตัวเลข 0-9 เท่านั้น
-                      const onlyDigits = e.target.value.replace(/\D/g, '');
+                      const val = e.target.value;
+                      if (/\D/.test(val)) {
+                        setStudentIdError('กรอกได้เฉพาะตัวเลข 0-9 เท่านั้น');
+                        if (studentIdErrorTimeoutRef.current) {
+                          clearTimeout(studentIdErrorTimeoutRef.current);
+                        }
+                        studentIdErrorTimeoutRef.current = setTimeout(() => {
+                          setStudentIdError(null);
+                        }, 2500);
+                      } else {
+                        setStudentIdError(null);
+                      }
+                      const onlyDigits = val.replace(/\D/g, '');
                       setStudent({ ...student, studentId: onlyDigits });
                     }}
                     required
                   />
+                  {studentIdError && (
+                    <div style={{ color: '#dc2626', fontSize: '12px', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      <AlertTriangle size={12} />
+                      <span>{studentIdError}</span>
+                    </div>
+                  )}
                 </div>
               </div>
 
