@@ -1,0 +1,843 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { QUESTIONS_DATA, UNITS } from './questions';
+import { 
+  type StudentInfo, 
+  type QuizSubmission, 
+  saveSubmissionToDB 
+} from './sheetService';
+import { ShapeIcon } from './ShapeIcon';
+import { TeacherDashboard } from './TeacherDashboard';
+import { 
+  ChevronLeft, 
+  ChevronRight, 
+  Send, 
+  Grid, 
+  User, 
+  Hash, 
+  GraduationCap, 
+  Users,
+  Lock,
+  AlertTriangle,
+  BarChart3,
+  FileEdit,
+  Info
+} from 'lucide-react';
+
+type Step = 'register' | 'quiz' | 'result' | 'teacher';
+
+export function App() {
+  const [step, setStep] = useState<Step>('register');
+
+  const [student, setStudent] = useState<StudentInfo>({
+    fullName: '',
+    studentId: '',
+    gradeLevel: '',
+    room: '',
+  });
+
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [userAnswers, setUserAnswers] = useState<Record<number, 'ก' | 'ข' | 'ค' | 'ง'>>({});
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [showGridModal, setShowGridModal] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const [submissionResult, setSubmissionResult] = useState<QuizSubmission | null>(null);
+
+  // --- SMART ANTI-CHEAT & PROCTORING SYSTEM ---
+  const [tabSwitchCount, setTabSwitchCount] = useState(0);
+  const [cheatLogs, setCheatLogs] = useState<string[]>([]);
+  const [showCheatWarning, setShowCheatWarning] = useState<{
+    category: 'tab' | 'blur' | 'screenshot' | 'devtools' | 'contextmenu';
+    title: string;
+    description: string;
+    isGrace?: boolean;
+  } | null>(null);
+
+  // สถิติการคลิกขวา (ให้สิทธิ์กดพลาดได้ 2 ครั้งแรกโดยไม่ถูกส่งรายงานเป็นทุจริต)
+  const rightClickCountRef = useRef(0);
+
+  // ใช้ Ref ป้องกัน State Stale ระหว่าง Event Listeners
+  const stepRef = useRef(step);
+  stepRef.current = step;
+
+  // Debounce ref ป้องกันการนับเบิ้ล (เช่น visibilitychange + blur ยิงพร้อมกันตอนสลับแท็บ)
+  const lastCheatTimeRef = useRef<number>(0);
+
+  const logCheat = (
+    category: 'tab' | 'blur' | 'screenshot' | 'devtools' | 'contextmenu',
+    title: string,
+    description: string
+  ) => {
+    if (stepRef.current !== 'quiz') return;
+    const now = Date.now();
+    // ถ้าเพิ่งตรวจจับเหตุการณ์ไปเมื่อไม่เกิน 1 วินาที ให้ถือเป็นแอคชั่นเดียวกัน (ไม่นับเบิ้ล)
+    if (now - lastCheatTimeRef.current < 1000) {
+      return;
+    }
+    lastCheatTimeRef.current = now;
+
+    // สำหรับกรณีคลิกขวา: ครั้งที่ 1 และ 2 จะเตือนแบบ Grace Warning (ยังไม่ส่งรายงานครู / ยังไม่นับสถิติโกง)
+    if (category === 'contextmenu') {
+      rightClickCountRef.current += 1;
+      if (rightClickCountRef.current <= 2) {
+        setShowCheatWarning({
+          category,
+          title: 'แจ้งเตือน: ไม่อนุญาตให้คลิกขวาบนหน้าข้อสอบ',
+          description: `ระบบไม่อนุญาตให้ใช้เมาส์ขวา (ครั้งที่ ${rightClickCountRef.current}/2: หากทำซ้ำอีกระบบจะบันทึกส่งรายงานไปยังอาจารย์)`,
+          isGrace: true
+        });
+        return;
+      }
+    }
+
+    const timeStr = new Date().toLocaleTimeString('th-TH');
+    const logEntry = `[${timeStr}] [${title}] ${description}`;
+    setCheatLogs((prev) => [...prev, logEntry]);
+    setTabSwitchCount((prev) => prev + 1);
+    setShowCheatWarning({
+      category,
+      title,
+      description,
+      isGrace: false
+    });
+  };
+
+  useEffect(() => {
+    // 1. ตรวจจับการสลับแท็บ / พับหน้าจอ (Page Visibility API)
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        logCheat('tab', 'สลับแท็บหรือเปิดแท็บใหม่', 'ตรวจพบการสลับไปยังแท็บอื่น หรือย่อหน้าต่างเบราว์เซอร์');
+      }
+    };
+
+    // 2. ตรวจจับการหลุดโฟกัสจากหน้าต่างสอบ (Window Blur)
+    const handleWindowBlur = () => {
+      logCheat('blur', 'ออกจากหน้าต่างข้อสอบ', 'คลิกออกนอกหน้าต่าง หรือสลับไปใช้งานโปรแกรมอื่นภายนอก');
+    };
+
+    // 3. ตรวจจับคีย์ลัดแคปหน้าจอ & DevTools (PrintScreen, Win+Shift+S, F12, Ctrl+Shift+I, etc.)
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (stepRef.current !== 'quiz') return;
+
+      // ป้องกันการกด PrintScreen
+      if (e.key === 'PrintScreen') {
+        logCheat('screenshot', 'บันทึกภาพหน้าจอ (Screenshot)', 'กดปุ่ม PrintScreen เพื่อพยายามจับภาพโจทย์ข้อสอบ');
+        try {
+          navigator.clipboard.writeText(''); // เคลียร์คลิปบอร์ดทันที
+        } catch {}
+      }
+
+      // ป้องกัน Windows Snipping Tool (Win + Shift + S) หรือ DevTools (F12, Ctrl+Shift+I, Ctrl+U)
+      if (
+        (e.key === 'F12') ||
+        (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'i' || e.key === 'C' || e.key === 'c' || e.key === 'J' || e.key === 'j')) ||
+        (e.ctrlKey && (e.key === 'u' || e.key === 'U'))
+      ) {
+        e.preventDefault();
+        logCheat('devtools', 'เปิดเครื่องมือตรวจสอบโค้ด (DevTools)', 'กดคีย์ลัดเปิด Developer Tools เพื่อตรวจสอบโค้ดหรือคำตอบ');
+      }
+    };
+
+    // 4. ตรวจจับการคลิกขวา (Context Menu) เพื่อป้องกันการคัดลอกโจทย์หรือค้นหา
+    const handleContextMenu = (e: MouseEvent) => {
+      if (stepRef.current === 'quiz') {
+        e.preventDefault();
+        logCheat('contextmenu', 'คลิกขวาบนหน้าข้อสอบ', 'พยายามคลิกขวาบนหน้าข้อสอบเพื่อดูตัวเลือกหรือคัดลอกข้อความ');
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('blur', handleWindowBlur);
+    window.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('contextmenu', handleContextMenu);
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('blur', handleWindowBlur);
+      window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('contextmenu', handleContextMenu);
+    };
+  }, []);
+
+  // ครู Login Modal
+  const [showTeacherLogin, setShowTeacherLogin] = useState(false);
+  const [teacherPin, setTeacherPin] = useState('');
+  const [pinError, setPinError] = useState(false);
+
+  // ตรวจจับ URL /teacher หรือ #teacher อัตโนมัติ
+  useEffect(() => {
+    const checkPath = () => {
+      const path = window.location.pathname;
+      const hash = window.location.hash;
+      if (path === '/teacher' || path === '/teacher/' || hash === '#teacher') {
+        setShowTeacherLogin(true);
+      }
+    };
+    checkPath();
+    window.addEventListener('popstate', checkPath);
+    window.addEventListener('hashchange', checkPath);
+    return () => {
+      window.removeEventListener('popstate', checkPath);
+      window.removeEventListener('hashchange', checkPath);
+    };
+  }, []);
+
+  const handleTeacherLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (teacherPin === '1234') {
+      setShowTeacherLogin(false);
+      setTeacherPin('');
+      setPinError(false);
+      setStep('teacher');
+    } else {
+      setPinError(true);
+    }
+  };
+
+  const handleStartQuiz = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!student.fullName.trim() || !student.studentId.trim() || !student.gradeLevel.trim() || !student.room.trim()) {
+      alert('กรุณากรอกข้อมูลให้ครบทุกช่อง');
+      return;
+    }
+    setTabSwitchCount(0);
+    setCheatLogs([]);
+    setStep('quiz');
+    setCurrentIndex(0);
+  };
+
+  const handleSelectOption = (optionKey: 'ก' | 'ข' | 'ค' | 'ง') => {
+    const currentQ = QUESTIONS_DATA[currentIndex];
+    setUserAnswers((prev) => {
+      const updated = { ...prev };
+      if (updated[currentQ.id] === optionKey) {
+        delete updated[currentQ.id];
+      } else {
+        updated[currentQ.id] = optionKey;
+      }
+      return updated;
+    });
+  };
+
+  const handleNext = () => {
+    if (currentIndex < QUESTIONS_DATA.length - 1) {
+      setCurrentIndex((prev) => prev + 1);
+    }
+  };
+
+  const handlePrev = () => {
+    if (currentIndex > 0) {
+      setCurrentIndex((prev) => prev - 1);
+    }
+  };
+
+  const answeredCount = Object.keys(userAnswers).length;
+  const unansweredCount = QUESTIONS_DATA.length - answeredCount;
+
+  const handleConfirmSubmit = async () => {
+    setShowConfirmModal(false);
+    setIsSubmitting(true);
+
+    let correctTotal = 0;
+    const unitScores = {
+      unit1: 0,
+      unit2: 0,
+      unit3: 0,
+      unit4: 0,
+      unit5: 0,
+    };
+
+    const details: string[] = [];
+
+    QUESTIONS_DATA.forEach((q) => {
+      const selected = userAnswers[q.id];
+      const isCorrect = selected === q.correctAnswer;
+      if (isCorrect) {
+        correctTotal++;
+        if (q.unit === 1) unitScores.unit1++;
+        if (q.unit === 2) unitScores.unit2++;
+        if (q.unit === 3) unitScores.unit3++;
+        if (q.unit === 4) unitScores.unit4++;
+        if (q.unit === 5) unitScores.unit5++;
+      }
+      details.push(`ข้อ ${q.id}: ${selected || '-'} (${isCorrect ? 'ถูก' : 'ผิด'})`);
+    });
+
+    const wrongTotal = QUESTIONS_DATA.length - correctTotal;
+    const percentage = Math.round((correctTotal / QUESTIONS_DATA.length) * 100);
+
+    const submission: QuizSubmission = {
+      timestamp: new Date().toLocaleString('th-TH', { timeZone: 'Asia/Bangkok' }),
+      fullName: student.fullName,
+      studentId: student.studentId,
+      gradeLevel: student.gradeLevel,
+      room: student.room,
+      totalScore: correctTotal,
+      percentage: percentage,
+      correctCount: correctTotal,
+      wrongCount: wrongTotal,
+      unitScores,
+      answersDetail: details.join(', '),
+      tabSwitchCount: tabSwitchCount,
+      cheatLog: cheatLogs.length > 0 ? cheatLogs.join(' | ') : 'ปกติ (ไม่มีพฤติกรรมน่าสงสัย)'
+    };
+
+    setSubmissionResult(submission);
+    setStep('result');
+    setIsSubmitting(false);
+
+    await saveSubmissionToDB(submission);
+  };
+
+  const currentQ = QUESTIONS_DATA[currentIndex];
+
+  return (
+    <div className="notion-doc">
+      {/* Notion Breadcrumb & Page Tools */}
+      <div className="notion-topbar">
+        <div className="notion-breadcrumbs">
+          <span>แบบทดสอบออนไลน์</span>
+          <span className="sep">/</span>
+          <span className="current">
+            {step === 'teacher' ? 'หน้าสำหรับคุณครู' : 'การพัฒนาระบบสารสนเทศและการออกแบบเชิงวัตถุ'}
+          </span>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          {step === 'quiz' && (
+            <button
+              type="button"
+              className="notion-btn-ghost"
+              onClick={() => setShowGridModal(true)}
+            >
+              <Grid size={13} />
+              <span>ข้อสอบ ({answeredCount}/50)</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* --- PAGE: TEACHER DASHBOARD --- */}
+      {step === 'teacher' && (
+        <TeacherDashboard onBack={() => {
+          window.history.pushState(null, '', '/');
+          setStep('register');
+        }} />
+      )}
+
+      {/* --- PAGE 1: NOTION FORM PAGE --- */}
+      {step === 'register' && (
+        <div>
+          <div className="notion-page-icon" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <FileEdit size={32} style={{ color: '#37352f' }} />
+          </div>
+          <h1 className="notion-h1" style={{ marginBottom: '20px' }}>แบบทดสอบหลังเรียน</h1>
+
+          <div className="notion-callout">
+            <span className="notion-callout-icon" style={{ display: 'inline-flex', alignItems: 'center' }}>
+              <Info size={16} style={{ color: '#787774' }} />
+            </span>
+            <div>
+              <strong>คำชี้แจง:</strong> แบบทดสอบ 50 ข้อ (5 หน่วย หน่วยละ 10 ข้อ) เลือกคำตอบที่ถูกต้องที่สุด
+            </div>
+          </div>
+
+          <form onSubmit={handleStartQuiz}>
+            <div className="notion-properties">
+              <div className="notion-property-row">
+                <div className="notion-property-label">
+                  <User size={14} />
+                  <span>ชื่อ - นามสกุล</span>
+                </div>
+                <div className="notion-property-value">
+                  <input
+                    type="text"
+                    className="notion-text-input"
+                    placeholder="กรอกชื่อ - นามสกุล"
+                    value={student.fullName}
+                    onChange={(e) => setStudent({ ...student, fullName: e.target.value })}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="notion-property-row">
+                <div className="notion-property-label">
+                  <Hash size={14} />
+                  <span>รหัสนักศึกษา</span>
+                </div>
+                <div className="notion-property-value">
+                  <input
+                    type="text"
+                    className="notion-text-input"
+                    placeholder="กรอกรหัสนักศึกษา / รหัสประจำตัว"
+                    value={student.studentId}
+                    onChange={(e) => setStudent({ ...student, studentId: e.target.value })}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="notion-property-row">
+                <div className="notion-property-label">
+                  <GraduationCap size={14} />
+                  <span>ระดับชั้น</span>
+                </div>
+                <div className="notion-property-value">
+                  <input
+                    type="text"
+                    className="notion-text-input"
+                    placeholder="กรอกระดับชั้น"
+                    value={student.gradeLevel}
+                    onChange={(e) => setStudent({ ...student, gradeLevel: e.target.value })}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="notion-property-row">
+                <div className="notion-property-label">
+                  <Users size={14} />
+                  <span>กลุ่มเรียน</span>
+                </div>
+                <div className="notion-property-value">
+                  <input
+                    type="text"
+                    className="notion-text-input"
+                    placeholder="กรอกกลุ่มเรียน"
+                    value={student.room}
+                    onChange={(e) => setStudent({ ...student, room: e.target.value })}
+                    required
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div style={{ marginTop: '24px' }}>
+              <button type="submit" className="notion-btn-primary">
+                <span>เริ่มทำแบบทดสอบ</span>
+                <ChevronRight size={14} />
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* --- PAGE 2: NOTION QUIZ PAGE --- */}
+      {step === 'quiz' && (
+        <div style={{ userSelect: 'none' }}> {/* ป้องกันการลากคลุมดำเพื่อก็อปปี้โจทย์ */}
+          {/* Header student status */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '13px', color: '#787774', marginBottom: '8px' }}>
+            <div>
+              <span>{student.fullName}</span>
+              <span style={{ margin: '0 8px', color: '#e9e9e7' }}>|</span>
+              <span>{student.gradeLevel} กลุ่ม {student.room}</span>
+            </div>
+            <div>
+              ข้อ {currentQ.id} จาก {QUESTIONS_DATA.length}
+            </div>
+          </div>
+
+          {/* Thin Progress bar */}
+          <div className="notion-progress-line">
+            <div
+              className="notion-progress-bar"
+              style={{ width: `${(answeredCount / QUESTIONS_DATA.length) * 100}%` }}
+            />
+          </div>
+
+          {/* Unit Tag */}
+          <div className="notion-tag">
+            {currentQ.unitTitle}
+          </div>
+
+          {/* Question Title */}
+          <h2 style={{ fontSize: '18px', fontWeight: 600, color: '#37352f', margin: '8px 0 16px', lineHeight: 1.5 }}>
+            {currentQ.id}. {currentQ.question}
+          </h2>
+
+          {/* Clean Option List */}
+          <div className="notion-choice-list">
+            {currentQ.options.map((opt) => {
+              const isSelected = userAnswers[currentQ.id] === opt.key;
+              return (
+                <button
+                  key={opt.key}
+                  type="button"
+                  className={`notion-choice-item ${isSelected ? 'selected' : ''}`}
+                  onClick={() => handleSelectOption(opt.key)}
+                >
+                  <div className="notion-choice-key">{opt.key}</div>
+                  <div style={{ flex: 1, fontSize: '14px', color: '#37352f' }}>
+                    {opt.text}
+                    {opt.diagram && (
+                      <div style={{ marginTop: '8px' }}>
+                        <ShapeIcon type={opt.diagram} />
+                      </div>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Footer Controls */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '16px', borderTop: '1px solid #e9e9e7' }}>
+            <button
+              type="button"
+              className="notion-btn-ghost"
+              onClick={handlePrev}
+              disabled={currentIndex === 0}
+            >
+              <ChevronLeft size={14} />
+              <span>ข้อก่อนหน้า</span>
+            </button>
+
+            <div style={{ display: 'flex', gap: '8px' }}>
+              {currentIndex < QUESTIONS_DATA.length - 1 ? (
+                <button
+                  type="button"
+                  className="notion-btn-primary"
+                  onClick={handleNext}
+                >
+                  <span>ข้อถัดไป</span>
+                  <ChevronRight size={14} />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="notion-btn-primary"
+                  style={{ backgroundColor: '#0f7b6c', borderColor: '#0b5b50' }}
+                  onClick={() => setShowConfirmModal(true)}
+                >
+                  <Send size={13} />
+                  <span>ส่งคำตอบทั้งหมด</span>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* --- PAGE 3: NOTION RESULT PAGE --- */}
+      {step === 'result' && submissionResult && (
+        <div>
+          <div className="notion-page-icon" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <BarChart3 size={32} style={{ color: '#2383e2' }} />
+          </div>
+          <h1 className="notion-h1">สรุปผลการสอบ</h1>
+          <div className="notion-meta">
+            {submissionResult.fullName} • รหัส {submissionResult.studentId} • {submissionResult.gradeLevel} กลุ่ม {submissionResult.room}
+          </div>
+
+          {/* Score Properties List */}
+          <div className="notion-properties" style={{ margin: '20px 0' }}>
+            <div className="notion-property-row">
+              <div className="notion-property-label">คะแนนรวม</div>
+              <div className="notion-property-value" style={{ fontWeight: 600, fontSize: '16px' }}>
+                {submissionResult.totalScore} / 50 คะแนน
+              </div>
+            </div>
+
+            <div className="notion-property-row">
+              <div className="notion-property-label">คิดเป็นร้อยละ</div>
+              <div className="notion-property-value" style={{ fontWeight: 600, color: '#2383e2' }}>
+                {submissionResult.percentage}%
+              </div>
+            </div>
+          </div>
+
+          {/* Database Table of Unit Scores */}
+          <div style={{ marginTop: '28px' }}>
+            <div style={{ fontSize: '14px', fontWeight: 600, marginBottom: '8px' }}>
+              ผลคะแนนแยกตาม 5 หน่วยการเรียนรู้
+            </div>
+
+            <table className="notion-db-table">
+              <thead>
+                <tr>
+                  <th>หน่วยการเรียนรู้</th>
+                  <th>ช่วงข้อ</th>
+                  <th>คะแนนเต็ม</th>
+                  <th>คะแนนที่ได้</th>
+                  <th>ร้อยละ</th>
+                </tr>
+              </thead>
+              <tbody>
+                {UNITS.map((u) => {
+                  const scoreKey = `unit${u.id}` as keyof typeof submissionResult.unitScores;
+                  const score = submissionResult.unitScores[scoreKey];
+                  const percent = (score / 10) * 100;
+                  return (
+                    <tr key={u.id}>
+                      <td style={{ fontWeight: 500 }}>{u.title}</td>
+                      <td style={{ color: '#787774' }}>ข้อ {u.questionRange}</td>
+                      <td>10</td>
+                      <td style={{ fontWeight: 600, color: score >= 5 ? '#37352f' : '#dc2626' }}>{score}</td>
+                      <td>{percent}%</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          <div style={{ color: '#9b9a97', fontSize: '12px', marginTop: '32px', paddingTop: '16px', borderTop: '1px solid #e9e9e7' }}>
+            บันทึกเวลาส่ง: {submissionResult.timestamp}
+          </div>
+        </div>
+      )}
+
+      {/* CONFIRM MODAL */}
+      {showConfirmModal && (
+        <div className="notion-overlay">
+          <div className="notion-modal">
+            <h3 style={{ fontSize: '16px', fontWeight: 600, marginBottom: '8px' }}>
+              ยืนยันการส่งข้อสอบ
+            </h3>
+            <p style={{ color: '#787774', fontSize: '13px', marginBottom: '16px' }}>
+              เมื่อส่งแล้ว ระบบจะตรวจคำตอบและบันทึกคะแนนทันที โดยไม่สามารถแก้ไขคำตอบได้อีก
+            </p>
+
+            <div className="notion-callout" style={{ marginBottom: '16px' }}>
+              <span className="notion-callout-icon" style={{ display: 'inline-flex', alignItems: 'center' }}>
+                <Info size={16} style={{ color: '#2383e2' }} />
+              </span>
+              <div style={{ fontSize: '13px' }}>
+                ตอบแล้ว: <strong>{answeredCount} ข้อ</strong> | ยังไม่ตอบ: <strong style={{ color: unansweredCount > 0 ? '#dc2626' : '#16a34a' }}>{unansweredCount} ข้อ</strong>
+              </div>
+            </div>
+
+            {unansweredCount > 0 && (
+              <div style={{ background: '#fef2f2', border: '1px solid #fee2e2', borderRadius: '4px', padding: '10px 12px', marginBottom: '16px', fontSize: '13px', color: '#b91c1c' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600, marginBottom: '4px' }}>
+                  <AlertTriangle size={14} />
+                  <span>คุณยังไม่ได้ตอบอีก {unansweredCount} ข้อ:</span>
+                </div>
+                <div style={{ fontSize: '12px', color: '#dc2626', lineHeight: 1.5 }}>
+                  ข้อที่ยังไม่ได้ทำ: {QUESTIONS_DATA.filter((q) => !userAnswers[q.id]).map((q) => q.id).join(', ')}
+                </div>
+                <div style={{ fontSize: '11px', color: '#7f1d1d', marginTop: '4px' }}>
+                  * หากยืนยันส่งข้อสอบตอนนี้ ข้อที่ไม่ได้ตอบจะได้รับ 0 คะแนน
+                </div>
+              </div>
+            )}
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+              <button
+                type="button"
+                className="notion-btn-ghost"
+                onClick={() => setShowConfirmModal(false)}
+              >
+                ยกเลิก
+              </button>
+              <button
+                type="button"
+                className="notion-btn-primary"
+                disabled={isSubmitting}
+                onClick={handleConfirmSubmit}
+              >
+                {isSubmitting ? 'กำลังส่ง...' : 'ยืนยันส่งข้อสอบ'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* GRID MODAL */}
+      {showGridModal && (
+        <div className="notion-overlay">
+          <div className="notion-modal" style={{ maxWidth: '520px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+              <div style={{ fontSize: '15px', fontWeight: 600 }}>สารบัญข้อสอบทั้งหมด (50 ข้อ)</div>
+              <button
+                type="button"
+                className="notion-btn-ghost"
+                style={{ padding: '2px 8px', fontSize: '12px' }}
+                onClick={() => setShowGridModal(false)}
+              >
+                ปิด
+              </button>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(36px, 1fr))', gap: '6px', maxHeight: '300px', overflowY: 'auto', marginBottom: '16px' }}>
+              {QUESTIONS_DATA.map((q, idx) => {
+                const isAnswered = !!userAnswers[q.id];
+                const isCurrent = idx === currentIndex;
+                return (
+                  <button
+                    key={q.id}
+                    type="button"
+                    style={{
+                      height: '36px',
+                      borderRadius: '3px',
+                      border: isCurrent ? '2px solid #2383e2' : isAnswered ? '1px solid #cbe4fc' : '1px solid #e9e9e7',
+                      background: isAnswered ? '#ebf5fe' : '#ffffff',
+                      color: isAnswered ? '#2383e2' : '#787774',
+                      fontSize: '12px',
+                      fontWeight: isCurrent || isAnswered ? 600 : 400,
+                      cursor: 'pointer',
+                    }}
+                    onClick={() => {
+                      setCurrentIndex(idx);
+                      setShowGridModal(false);
+                    }}
+                  >
+                    {q.id}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+              <button
+                type="button"
+                className="notion-btn-ghost"
+                onClick={() => setShowGridModal(false)}
+              >
+                ปิดหน้าต่าง
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* PROCTORING CHEAT WARNING ALERT MODAL (Authentic Minimal Notion Style) */}
+      {showCheatWarning && (
+        <div className="notion-overlay" style={{ zIndex: 9999 }}>
+          <div className="notion-modal" style={{ maxWidth: '440px', padding: '24px', border: '1px solid #d3d3d0', boxShadow: '0 12px 30px rgba(15, 15, 15, 0.12)' }}>
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', marginBottom: '16px' }}>
+              <div style={{ 
+                width: '32px', 
+                height: '32px', 
+                borderRadius: '4px', 
+                background: showCheatWarning.isGrace ? '#fbfbfa' : '#fef2f2', 
+                display: 'flex', 
+                alignItems: 'center', 
+                justifyContent: 'center', 
+                color: showCheatWarning.isGrace ? '#d97706' : '#dc2626',
+                flexShrink: 0,
+                border: showCheatWarning.isGrace ? '1px solid #e9e9e7' : 'none'
+              }}>
+                <AlertTriangle size={18} />
+              </div>
+              <div style={{ flex: 1 }}>
+                <h3 style={{ fontSize: '15px', fontWeight: 600, color: '#37352f', lineHeight: 1.4, margin: 0 }}>
+                  {showCheatWarning.title}
+                </h3>
+                <p style={{ fontSize: '13px', color: '#787774', marginTop: '4px', lineHeight: 1.5 }}>
+                  {showCheatWarning.description}
+                </p>
+              </div>
+            </div>
+
+            <div style={{ 
+              background: '#fbfbfa', 
+              border: '1px solid #e9e9e7', 
+              borderRadius: '4px', 
+              padding: '12px 14px', 
+              fontSize: '12px', 
+              color: '#37352f', 
+              marginBottom: '20px', 
+              lineHeight: 1.6 
+            }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                <span style={{ color: '#787774' }}>ประเภทพฤติกรรม:</span>
+                <span style={{ fontWeight: 600, color: '#37352f' }}>
+                  {showCheatWarning.category === 'contextmenu' ? 'เมาส์ / คลิกขวา' :
+                   showCheatWarning.category === 'tab' ? 'สลับแท็บ / พับหน้าต่าง' :
+                   showCheatWarning.category === 'blur' ? 'หลุดโฟกัส / นอกหน้าต่าง' :
+                   showCheatWarning.category === 'screenshot' ? 'จับภาพหน้าจอ (PrintScreen)' :
+                   showCheatWarning.category === 'devtools' ? 'ตรวจสอบโค้ด (DevTools)' : 'อื่นๆ'}
+                </span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                <span style={{ color: '#787774' }}>สถานะการส่งรายงาน:</span>
+                <span style={{ fontWeight: 500, color: showCheatWarning.isGrace ? '#d97706' : '#dc2626' }}>
+                  {showCheatWarning.isGrace ? 'ยังไม่บันทึก (เตือนระวังครั้งที่ 1-2)' : 'บันทึกรายงานไปยังหน้าอาจารย์แล้ว'}
+                </span>
+              </div>
+              {!showCheatWarning.isGrace && (
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ color: '#787774' }}>รวมพฤติกรรมน่าสงสัยสะสม:</span>
+                  <span style={{ fontWeight: 600, color: '#dc2626' }}>{tabSwitchCount} ครั้ง</span>
+                </div>
+              )}
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+              <button
+                type="button"
+                className="notion-btn-primary"
+                style={{ width: '100%', justifyContent: 'center', padding: '8px 16px' }}
+                onClick={() => setShowCheatWarning(null)}
+              >
+                รับทราบและทำข้อสอบต่อ
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TEACHER LOGIN MODAL */}
+      {showTeacherLogin && (
+        <div className="notion-overlay">
+          <div className="notion-modal" style={{ maxWidth: '380px' }}>
+            <div style={{ textAlign: 'center', marginBottom: '16px' }}>
+              <div style={{ display: 'inline-flex', padding: '10px', background: '#fbfbfa', borderRadius: '50%', marginBottom: '8px', border: '1px solid #e9e9e7' }}>
+                <Lock size={20} style={{ color: '#37352f' }} />
+              </div>
+              <h3 style={{ fontSize: '16px', fontWeight: 600 }}>เข้าสู่ระบบสำหรับคุณครู</h3>
+              <p style={{ fontSize: '13px', color: '#787774' }}>กรุณากรอกรหัสผ่านเพื่อดูรายงานคะแนนสอบ</p>
+            </div>
+
+            <form onSubmit={handleTeacherLogin}>
+              <div style={{ marginBottom: '16px' }}>
+                <input
+                  type="password"
+                  className="notion-text-input"
+                  style={{ border: '1px solid #d3d3d0', padding: '8px 12px', borderRadius: '4px', textAlign: 'center', fontSize: '16px', letterSpacing: '2px' }}
+                  placeholder="กรอกรหัสผ่าน"
+                  value={teacherPin}
+                  onChange={(e) => {
+                    setTeacherPin(e.target.value);
+                    setPinError(false);
+                  }}
+                  autoFocus
+                  required
+                />
+                {pinError && (
+                  <div style={{ color: '#dc2626', fontSize: '12px', marginTop: '6px', textAlign: 'center' }}>
+                    รหัสผ่านไม่ถูกต้อง
+                  </div>
+                )}
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+                <button
+                  type="button"
+                  className="notion-btn-ghost"
+                  onClick={() => {
+                    setShowTeacherLogin(false);
+                    setTeacherPin('');
+                    setPinError(false);
+                  }}
+                >
+                  ยกเลิก
+                </button>
+                <button
+                  type="submit"
+                  className="notion-btn-primary"
+                >
+                  เข้าสู่ระบบ
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default App;

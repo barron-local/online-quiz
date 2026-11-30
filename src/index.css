@@ -1,0 +1,330 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=Inter:wght@400;500;600&display=swap');
+
+:root {
+  --bg: #ffffff;
+  --text: #37352f;
+  --text-muted: #787774;
+  --text-light: #9b9a97;
+  --border: #e9e9e7;
+  --border-hover: #d3d3d0;
+  --hover-bg: #efefed;
+  --callout-bg: #f7f6f3;
+  --select-blue: #2383e2;
+  --select-bg: #ebf5fe;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', 'IBM Plex Sans Thai', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Notion Doc Page Layout */
+.notion-doc {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 48px 24px 96px;
+}
+
+@media (max-width: 640px) {
+  .notion-doc {
+    padding: 24px 16px 64px;
+  }
+}
+
+/* Breadcrumb Bar */
+.notion-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 24px;
+  margin-bottom: 32px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.notion-breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.notion-breadcrumbs span.sep {
+  color: var(--border-hover);
+}
+
+.notion-breadcrumbs span.current {
+  color: var(--text);
+}
+
+/* Notion Typography */
+.notion-page-icon {
+  font-size: 40px;
+  line-height: 1;
+  margin-bottom: 12px;
+}
+
+.notion-h1 {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text);
+  margin-bottom: 6px;
+  letter-spacing: -0.02em;
+}
+
+.notion-meta {
+  color: var(--text-muted);
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+
+/* Notion Callout Box */
+.notion-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  background-color: var(--callout-bg);
+  border-radius: 4px;
+  margin-bottom: 28px;
+  font-size: 14px;
+}
+
+.notion-callout-icon {
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+/* Notion Properties / Form List */
+.notion-properties {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 32px;
+}
+
+.notion-property-row {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+}
+
+.notion-property-label {
+  width: 160px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.notion-property-value {
+  flex: 1;
+}
+
+.notion-text-input {
+  width: 100%;
+  border: 1px solid var(--border-hover);
+  background: #ffffff;
+  padding: 8px 12px;
+  font-size: 14px;
+  color: var(--text);
+  outline: none;
+  border-radius: 4px;
+  transition: all 0.15s ease;
+}
+
+.notion-text-input:hover {
+  border-color: #a8a7a4;
+  background: #ffffff;
+}
+
+.notion-text-input:focus {
+  background: #ffffff;
+  border-color: var(--select-blue);
+  box-shadow: 0 0 0 2px rgba(35, 131, 226, 0.15);
+}
+
+.notion-text-input::placeholder {
+  color: var(--text-light);
+}
+
+/* Notion Buttons */
+.notion-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background-color: #2383e2;
+  color: #ffffff;
+  border: 1px solid #1a73e8;
+  padding: 6px 14px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.notion-btn-primary:hover:not(:disabled) {
+  background-color: #1d72c6;
+}
+
+.notion-btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.notion-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 5px 12px;
+  border-radius: 4px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.notion-btn-ghost:hover:not(:disabled) {
+  background: var(--hover-bg);
+}
+
+/* Question Option Row in Notion Style */
+.notion-choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 20px 0 32px;
+}
+
+.notion-choice-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.1s, border-color 0.1s;
+}
+
+.notion-choice-item:hover {
+  background: var(--hover-bg);
+}
+
+.notion-choice-item.selected {
+  background: var(--select-bg);
+  border-color: var(--select-blue);
+}
+
+.notion-choice-key {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--callout-bg);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.notion-choice-item.selected .notion-choice-key {
+  background: var(--select-blue);
+  color: #ffffff;
+  border-color: var(--select-blue);
+}
+
+/* Minimalist Progress Line */
+.notion-progress-line {
+  width: 100%;
+  height: 2px;
+  background: var(--border);
+  margin: 16px 0 24px;
+}
+
+.notion-progress-bar {
+  height: 100%;
+  background: var(--select-blue);
+  transition: width 0.2s ease;
+}
+
+/* Notion Tag */
+.notion-tag {
+  display: inline-block;
+  padding: 2px 6px;
+  background: var(--callout-bg);
+  color: var(--text-muted);
+  border-radius: 3px;
+  font-size: 12px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+/* Database Table Style for Result */
+.notion-db-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin: 24px 0;
+}
+
+.notion-db-table th {
+  text-align: left;
+  padding: 8px 10px;
+  color: var(--text-muted);
+  font-weight: 500;
+  border-bottom: 1px solid var(--border);
+  border-top: 1px solid var(--border);
+  background: #fafafa;
+}
+
+.notion-db-table td {
+  padding: 10px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+
+/* Minimal Dialog / Overlay */
+.notion-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 15, 15, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 16px;
+}
+
+.notion-modal {
+  background: #ffffff;
+  border-radius: 6px;
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.15);
+  border: 1px solid var(--border);
+  width: 100%;
+  max-width: 500px;
+  padding: 24px;
+}
