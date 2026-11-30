@@ -12,13 +12,11 @@ test.describe('ระบบแบบทดสอบออนไลน์ (E2E Te
     // ตรวจสอบฟิลด์ทั้ง 4 ช่อง
     const nameInput = page.getByPlaceholder('กรอกชื่อ - นามสกุล');
     const idInput = page.getByPlaceholder('กรอกรหัสนักศึกษา / รหัสประจำตัว');
-    const gradeInput = page.getByPlaceholder('กรอกระดับชั้น');
-    const roomInput = page.getByPlaceholder('กรอกกลุ่มเรียน');
 
     await expect(nameInput).toBeVisible();
     await expect(idInput).toBeVisible();
-    await expect(gradeInput).toBeVisible();
-    await expect(roomInput).toBeVisible();
+    await expect(page.locator('select').first()).toBeVisible();
+    await expect(page.locator('select').nth(1)).toBeVisible();
 
     // ทดสอบกดเริ่มทำแบบทดสอบโดยยังไม่กรอกข้อมูล (ต้องยังอยู่หน้าเดิมเนื่องจาก required)
     const startBtn = page.getByRole('button', { name: 'เริ่มทำแบบทดสอบ' });
@@ -32,8 +30,8 @@ test.describe('ระบบแบบทดสอบออนไลน์ (E2E Te
     // กรอกข้อมูลนักเรียน
     await page.getByPlaceholder('กรอกชื่อ - นามสกุล').fill('นายปิยทัช สังข์ทอง');
     await page.getByPlaceholder('กรอกรหัสนักศึกษา / รหัสประจำตัว').fill('65010199');
-    await page.getByPlaceholder('กรอกระดับชั้น').fill('ปวช. 2');
-    await page.getByPlaceholder('กรอกกลุ่มเรียน').fill('กลุ่ม 1');
+    await page.locator('select').first().selectOption('ปวช. 2');
+    await page.locator('select').nth(1).selectOption('กลุ่ม 1');
 
     await page.getByRole('button', { name: 'เริ่มทำแบบทดสอบ' }).click();
 
@@ -96,8 +94,10 @@ test.describe('ระบบแบบทดสอบออนไลน์ (E2E Te
 
     await page.getByPlaceholder('กรอกชื่อ - นามสกุล').fill('สมชาย ทดสอบ');
     await page.getByPlaceholder('กรอกรหัสนักศึกษา / รหัสประจำตัว').fill('11223344');
-    await page.getByPlaceholder('กรอกระดับชั้น').fill('ม.4');
-    await page.getByPlaceholder('กรอกกลุ่มเรียน').fill('4/1');
+    await page.locator('select').first().selectOption('other');
+    await page.getByPlaceholder('ระบุระดับชั้น').fill('ม.4');
+    await page.locator('select').nth(1).selectOption('other');
+    await page.getByPlaceholder('ระบุกลุ่มเรียน').fill('4/1');
     await page.getByRole('button', { name: 'เริ่มทำแบบทดสอบ' }).click();
 
     // ตอบเพียง 1 ข้อ
@@ -125,8 +125,8 @@ test.describe('ระบบแบบทดสอบออนไลน์ (E2E Te
 
     await page.getByPlaceholder('กรอกชื่อ - นามสกุล').fill('นายสุริยา พัฒนาระบบ');
     await page.getByPlaceholder('กรอกรหัสนักศึกษา / รหัสประจำตัว').fill('99887766');
-    await page.getByPlaceholder('กรอกระดับชั้น').fill('ปวส. 1');
-    await page.getByPlaceholder('กรอกกลุ่มเรียน').fill('IT101');
+    await page.locator('select').first().selectOption('ปวส. 1');
+    await page.locator('select').nth(1).selectOption('กลุ่ม 1');
     await page.getByRole('button', { name: 'เริ่มทำแบบทดสอบ' }).click();
 
     // สรุปคำตอบ 50 ข้อตามเฉลยเป๊ะๆ เพื่อทดสอบว่าระบบตรวจได้ 50/50 เต็ม
@@ -189,8 +189,8 @@ test.describe('ระบบแบบทดสอบออนไลน์ (E2E Te
     const testStudentId = `${Date.now().toString().slice(-6)}`;
     await page.getByPlaceholder('กรอกชื่อ - นามสกุล').fill('นายตรวจจับ พฤติกรรมต้องสงสัย');
     await page.getByPlaceholder('กรอกรหัสนักศึกษา / รหัสประจำตัว').fill(testStudentId);
-    await page.getByPlaceholder('กรอกระดับชั้น').fill('ปวส. 2');
-    await page.getByPlaceholder('กรอกกลุ่มเรียน').fill('Sec-AntiCheat');
+    await page.locator('select').first().selectOption('ปวส. 2');
+    await page.locator('select').nth(1).selectOption('กลุ่ม 2');
     await page.getByRole('button', { name: 'เริ่มทำแบบทดสอบ' }).click();
 
     await expect(page.getByText('1. วงจรการวิเคราะห์ระบบงานหมายถึงอะไร')).toBeVisible();
@@ -261,8 +261,8 @@ test.describe('ระบบแบบทดสอบออนไลน์ (E2E Te
     const studentId49 = `${Date.now().toString().slice(-6)}`;
     await page.getByPlaceholder('กรอกชื่อ - นามสกุล').fill('นายทดสอบ ตอบถึงข้อสี่สิบเก้า');
     await page.getByPlaceholder('กรอกรหัสนักศึกษา / รหัสประจำตัว').fill(studentId49);
-    await page.getByPlaceholder('กรอกระดับชั้น').fill('ปวส. 2');
-    await page.getByPlaceholder('กรอกกลุ่มเรียน').fill('กลุ่ม 49');
+    await page.locator('select').first().selectOption('ปวส. 2');
+    await page.locator('select').nth(1).selectOption('กลุ่ม 3');
     await page.getByRole('button', { name: 'เริ่มทำแบบทดสอบ' }).click();
 
     // ตอบข้อ 1 ถึงข้อ 49 (รวม 49 ข้อ) โดยเลือกตัวเลือก ก ทุกข้อ

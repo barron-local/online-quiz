@@ -32,9 +32,11 @@ export function App() {
   const [student, setStudent] = useState<StudentInfo>({
     fullName: '',
     studentId: '',
-    gradeLevel: '',
-    room: '',
+    gradeLevel: 'ปวส. 1',
+    room: 'กลุ่ม 1',
   });
+  const [customGrade, setCustomGrade] = useState('');
+  const [customRoom, setCustomRoom] = useState('');
 
   const [studentIdError, setStudentIdError] = useState<string | null>(null);
   const studentIdErrorTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -204,10 +206,14 @@ export function App() {
 
   const handleStartQuiz = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!student.fullName.trim() || !student.studentId.trim() || !student.gradeLevel.trim() || !student.room.trim()) {
+    const finalGrade = student.gradeLevel === 'other' ? customGrade.trim() : student.gradeLevel.trim();
+    const finalRoom = student.room === 'other' ? customRoom.trim() : student.room.trim();
+
+    if (!student.fullName.trim() || !student.studentId.trim() || !finalGrade || !finalRoom) {
       alert('กรุณากรอกข้อมูลให้ครบทุกช่อง');
       return;
     }
+    setStudent(prev => ({ ...prev, gradeLevel: finalGrade, room: finalRoom }));
     setTabSwitchCount(0);
     setCheatLogs([]);
     setStep('quiz');
@@ -416,14 +422,31 @@ export function App() {
                   <span>ระดับชั้น</span>
                 </div>
                 <div className="notion-property-value">
-                  <input
-                    type="text"
+                  <select
                     className="notion-text-input"
-                    placeholder="กรอกระดับชั้น"
                     value={student.gradeLevel}
                     onChange={(e) => setStudent({ ...student, gradeLevel: e.target.value })}
                     required
-                  />
+                  >
+                    <option value="ปวช. 1">ปวช. 1</option>
+                    <option value="ปวช. 2">ปวช. 2</option>
+                    <option value="ปวช. 3">ปวช. 3</option>
+                    <option value="ปวส. 1">ปวส. 1</option>
+                    <option value="ปวส. 2">ปวส. 2</option>
+                    <option value="other">อื่นๆ (ระบุเอง)</option>
+                  </select>
+                  {student.gradeLevel === 'other' && (
+                    <input
+                      type="text"
+                      className="notion-text-input"
+                      style={{ marginTop: '8px' }}
+                      placeholder="ระบุระดับชั้น เช่น ปวส.พิเศษ"
+                      value={customGrade}
+                      onChange={(e) => setCustomGrade(e.target.value)}
+                      required
+                      autoFocus
+                    />
+                  )}
                 </div>
               </div>
 
@@ -433,14 +456,30 @@ export function App() {
                   <span>กลุ่มเรียน</span>
                 </div>
                 <div className="notion-property-value">
-                  <input
-                    type="text"
+                  <select
                     className="notion-text-input"
-                    placeholder="กรอกกลุ่มเรียน"
                     value={student.room}
                     onChange={(e) => setStudent({ ...student, room: e.target.value })}
                     required
-                  />
+                  >
+                    <option value="กลุ่ม 1">กลุ่ม 1</option>
+                    <option value="กลุ่ม 2">กลุ่ม 2</option>
+                    <option value="กลุ่ม 3">กลุ่ม 3</option>
+                    <option value="กลุ่ม 4">กลุ่ม 4</option>
+                    <option value="other">อื่นๆ (ระบุเอง)</option>
+                  </select>
+                  {student.room === 'other' && (
+                    <input
+                      type="text"
+                      className="notion-text-input"
+                      style={{ marginTop: '8px' }}
+                      placeholder="ระบุกลุ่มเรียน เช่น กลุ่ม 5 หรือ IT101"
+                      value={customRoom}
+                      onChange={(e) => setCustomRoom(e.target.value)}
+                      required
+                      autoFocus
+                    />
+                  )}
                 </div>
               </div>
             </div>
