@@ -466,6 +466,8 @@ export function App() {
                     <option value="กลุ่ม 2">กลุ่ม 2</option>
                     <option value="กลุ่ม 3">กลุ่ม 3</option>
                     <option value="กลุ่ม 4">กลุ่ม 4</option>
+                    <option value="กลุ่ม 5">กลุ่ม 5</option>
+                    <option value="กลุ่ม 6">กลุ่ม 6</option>
                     <option value="other">อื่นๆ (ระบุเอง)</option>
                   </select>
                   {student.room === 'other' && (
