@@ -51,6 +51,7 @@ export function App() {
     title: string;
     description: string;
     isGrace?: boolean;
+    graceCount?: number;
   } | null>(null);
 
   // สถิติการคลิกขวา (ให้สิทธิ์กดพลาดได้ 2 ครั้งแรกโดยไม่ถูกส่งรายงานเป็นทุจริต)
@@ -84,7 +85,8 @@ export function App() {
           category,
           title: 'แจ้งเตือน: ไม่อนุญาตให้คลิกขวาบนหน้าข้อสอบ',
           description: `ระบบไม่อนุญาตให้ใช้เมาส์ขวา ( ครั้งที่ ${rightClickCountRef.current}/2 )`,
-          isGrace: true
+          isGrace: true,
+          graceCount: rightClickCountRef.current
         });
         return;
       }
@@ -756,7 +758,7 @@ export function App() {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
                 <span style={{ color: '#787774' }}>สถานะการส่งรายงาน:</span>
                 <span style={{ fontWeight: 500, color: showCheatWarning.isGrace ? '#d97706' : '#dc2626' }}>
-                  {showCheatWarning.isGrace ? 'ยังไม่บันทึก (เตือนระวังครั้งที่ 1-2)' : 'บันทึกรายงานไปยังหน้าอาจารย์แล้ว'}
+                  {showCheatWarning.isGrace ? `เตือนครั้งที่ ${showCheatWarning.graceCount || 1}` : 'บันทึกรายงานไปยังหน้าอาจารย์แล้ว'}
                 </span>
               </div>
               {!showCheatWarning.isGrace && (
