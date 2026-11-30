@@ -182,9 +182,11 @@ export function App() {
     };
   }, []);
 
+  const validTeacherPin = import.meta.env.VITE_TEACHER_PIN || '1234';
+
   const handleTeacherLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (teacherPin === '1234') {
+    if (teacherPin.trim() === validTeacherPin.trim()) {
       setShowTeacherLogin(false);
       setTeacherPin('');
       setPinError(false);
