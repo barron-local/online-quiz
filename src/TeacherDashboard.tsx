@@ -162,55 +162,55 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
       </div>
       <h1 className="notion-h1" style={{ marginBottom: '24px' }}>รายงานผลคะแนนสอบ (สำหรับคุณครู)</h1>
 
-      {/* Metrics Row - 5 Balanced Cards with Anti-Cheat Indicator */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '10px', marginBottom: '24px' }}>
-        <div style={{ border: '1px solid #e9e9e7', borderRadius: '4px', padding: '12px', background: '#fafafa' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#787774', fontSize: '12px', marginBottom: '4px' }}>
+      {/* Metrics Row - Balanced Notion Cards Grid */}
+      <div className="teacher-metrics-grid">
+        <div style={{ border: '1px solid #e9e9e7', borderRadius: '4px', padding: '14px 16px', background: '#fafafa' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#787774', fontSize: '12px', marginBottom: '6px' }}>
             <Users size={14} />
             <span>ส่งแล้ว</span>
           </div>
-          <div style={{ fontSize: '20px', fontWeight: 700, color: '#37352f' }}>
-            {totalStudents} <span style={{ fontSize: '11px', fontWeight: 400, color: '#9b9a97' }}>คน</span>
+          <div style={{ fontSize: '22px', fontWeight: 700, color: '#37352f' }}>
+            {totalStudents} <span style={{ fontSize: '12px', fontWeight: 400, color: '#9b9a97' }}>คน</span>
           </div>
         </div>
 
-        <div style={{ border: '1px solid #e9e9e7', borderRadius: '4px', padding: '12px', background: '#fafafa' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#787774', fontSize: '12px', marginBottom: '4px' }}>
+        <div style={{ border: '1px solid #e9e9e7', borderRadius: '4px', padding: '14px 16px', background: '#fafafa' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#787774', fontSize: '12px', marginBottom: '6px' }}>
             <BarChart3 size={14} />
             <span>คะแนนเฉลี่ย</span>
           </div>
-          <div style={{ fontSize: '20px', fontWeight: 700, color: '#2383e2' }}>
-            {avgScore} <span style={{ fontSize: '11px', fontWeight: 400, color: '#9b9a97' }}>/ 50</span>
+          <div style={{ fontSize: '22px', fontWeight: 700, color: '#2383e2' }}>
+            {avgScore} <span style={{ fontSize: '12px', fontWeight: 400, color: '#9b9a97' }}>/ 50</span>
           </div>
         </div>
 
-        <div style={{ border: '1px solid #e9e9e7', borderRadius: '4px', padding: '12px', background: '#fafafa' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#787774', fontSize: '12px', marginBottom: '4px' }}>
+        <div style={{ border: '1px solid #e9e9e7', borderRadius: '4px', padding: '14px 16px', background: '#fafafa' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#787774', fontSize: '12px', marginBottom: '6px' }}>
             <Award size={14} />
             <span>คะแนนสูงสุด</span>
           </div>
-          <div style={{ fontSize: '20px', fontWeight: 700, color: '#16a34a' }}>
-            {maxScore} <span style={{ fontSize: '11px', fontWeight: 400, color: '#9b9a97' }}>/ 50</span>
+          <div style={{ fontSize: '22px', fontWeight: 700, color: '#16a34a' }}>
+            {maxScore} <span style={{ fontSize: '12px', fontWeight: 400, color: '#9b9a97' }}>/ 50</span>
           </div>
         </div>
 
-        <div style={{ border: '1px solid #e9e9e7', borderRadius: '4px', padding: '12px', background: '#fafafa' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#787774', fontSize: '12px', marginBottom: '4px' }}>
+        <div style={{ border: '1px solid #e9e9e7', borderRadius: '4px', padding: '14px 16px', background: '#fafafa' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#787774', fontSize: '12px', marginBottom: '6px' }}>
             <TrendingDown size={14} />
             <span>คะแนนต่ำสุด</span>
           </div>
-          <div style={{ fontSize: '20px', fontWeight: 700, color: minScore < 25 ? '#dc2626' : '#ea580c' }}>
-            {minScore} <span style={{ fontSize: '11px', fontWeight: 400, color: '#9b9a97' }}>/ 50</span>
+          <div style={{ fontSize: '22px', fontWeight: 700, color: minScore < 25 ? '#dc2626' : '#ea580c' }}>
+            {minScore} <span style={{ fontSize: '12px', fontWeight: 400, color: '#9b9a97' }}>/ 50</span>
           </div>
         </div>
 
-        <div style={{ border: `1px solid ${suspiciousCount > 0 ? '#fecaca' : '#e9e9e7'}`, borderRadius: '4px', padding: '12px', background: suspiciousCount > 0 ? '#fff5f5' : '#fafafa' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: suspiciousCount > 0 ? '#b91c1c' : '#787774', fontSize: '12px', marginBottom: '4px' }}>
+        <div style={{ border: `1px solid ${suspiciousCount > 0 ? '#fecaca' : '#e9e9e7'}`, borderRadius: '4px', padding: '14px 16px', background: suspiciousCount > 0 ? '#fff5f5' : '#fafafa' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: suspiciousCount > 0 ? '#b91c1c' : '#787774', fontSize: '12px', marginBottom: '6px' }}>
             <AlertTriangle size={14} />
             <span>ตรวจพบสลับจอ</span>
           </div>
-          <div style={{ fontSize: '20px', fontWeight: 700, color: suspiciousCount > 0 ? '#dc2626' : '#16a34a' }}>
-            {suspiciousCount} <span style={{ fontSize: '11px', fontWeight: 400, color: '#9b9a97' }}>คน</span>
+          <div style={{ fontSize: '22px', fontWeight: 700, color: suspiciousCount > 0 ? '#dc2626' : '#16a34a' }}>
+            {suspiciousCount} <span style={{ fontSize: '12px', fontWeight: 400, color: '#9b9a97' }}>คน</span>
           </div>
         </div>
       </div>

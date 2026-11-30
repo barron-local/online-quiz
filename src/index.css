@@ -328,3 +328,23 @@ body {
   max-width: 500px;
   padding: 24px;
 }
+
+/* Teacher Metrics Grid - 5 Columns Balanced */
+.teacher-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 768px) {
+  .teacher-metrics-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .teacher-metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
