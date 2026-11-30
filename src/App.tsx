@@ -336,7 +336,7 @@ export function App() {
           <div className="notion-page-icon" style={{ display: 'inline-flex', alignItems: 'center' }}>
             <FileEdit size={32} style={{ color: '#37352f' }} />
           </div>
-          <h1 className="notion-h1" style={{ marginBottom: '20px' }}>แบบทดสอบหลังเรียน</h1>
+          <h1 className="notion-h1" style={{ marginBottom: '20px' }}>แบบทดสอบออนไลน์</h1>
 
           <div className="notion-callout">
             <span className="notion-callout-icon" style={{ display: 'inline-flex', alignItems: 'center' }}>

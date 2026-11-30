@@ -6,7 +6,7 @@ test.describe('ระบบแบบทดสอบออนไลน์ (E2E Te
     await page.goto('/');
 
     // ตรวจสอบหัวข้อและคำชี้แจง
-    await expect(page.locator('.notion-h1')).toHaveText('แบบทดสอบหลังเรียน');
+    await expect(page.locator('.notion-h1')).toHaveText('แบบทดสอบออนไลน์');
     await expect(page.locator('.notion-callout')).toContainText('คำชี้แจง');
 
     // ตรวจสอบฟิลด์ทั้ง 4 ช่อง
@@ -23,7 +23,7 @@ test.describe('ระบบแบบทดสอบออนไลน์ (E2E Te
     // ทดสอบกดเริ่มทำแบบทดสอบโดยยังไม่กรอกข้อมูล (ต้องยังอยู่หน้าเดิมเนื่องจาก required)
     const startBtn = page.getByRole('button', { name: 'เริ่มทำแบบทดสอบ' });
     await startBtn.click();
-    await expect(page.locator('.notion-h1')).toHaveText('แบบทดสอบหลังเรียน');
+    await expect(page.locator('.notion-h1')).toHaveText('แบบทดสอบออนไลน์');
   });
 
   test('2. การเริ่มทำข้อสอบ, การเลือกคำตอบ, นำทางข้อถัดไป/ย้อนกลับ และสารบัญข้อสอบ', async ({ page }) => {
