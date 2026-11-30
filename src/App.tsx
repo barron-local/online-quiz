@@ -377,7 +377,7 @@ export function App() {
                     inputMode="numeric"
                     pattern="[0-9]*"
                     className="notion-text-input"
-                    placeholder="กรอกรหัสนักศึกษา / รหัสประจำตัว (ตัวเลขเท่านั้น)"
+                    placeholder="กรอกรหัสนักศึกษา / รหัสประจำตัว"
                     value={student.studentId}
                     onChange={(e) => {
                       // กรองให้พิมพ์ได้เฉพาะตัวเลข 0-9 เท่านั้น
