@@ -84,7 +84,7 @@ export function App() {
         setShowCheatWarning({
           category,
           title: 'แจ้งเตือน: ไม่อนุญาตให้คลิกขวาบนหน้าข้อสอบ',
-          description: `ระบบไม่อนุญาตให้ใช้เมาส์ขวา ( ครั้งที่ ${rightClickCountRef.current}/2 )`,
+          description: 'ระบบไม่อนุญาตให้ใช้เมาส์ขวาบนหน้าต่างข้อสอบ',
           isGrace: true,
           graceCount: rightClickCountRef.current
         });
