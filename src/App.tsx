@@ -119,23 +119,36 @@ export function App() {
     };
 
     // 2. ตรวจจับการหลุดโฟกัสจากหน้าต่างสอบ (Window Blur)
+    // หมายเหตุ: เมื่อผู้ใช้กด Win+Shift+S (Snipping Tool) บน Windows หรือคลิกนอกหน้าต่าง
+    // เบราว์เซอร์จะ trigger window.blur ทันที
     const handleWindowBlur = () => {
-      logCheat('blur', 'ออกจากหน้าต่างข้อสอบ', 'คลิกออกนอกหน้าต่าง หรือสลับไปใช้งานโปรแกรมอื่นภายนอก');
+      // พยายามล้าง Clipboard ป้องกันแคปเจอร์
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText('');
+        }
+      } catch {}
+      logCheat('blur', 'ออกจากหน้าต่างข้อสอบ', 'คลิกออกนอกหน้าต่าง สลับโปรแกรม หรือเปิดเครื่องมือจับภาพภายนอก');
     };
 
-    // 3. ตรวจจับคีย์ลัดแคปหน้าจอ & DevTools (PrintScreen, Win+Shift+S, F12, Ctrl+Shift+I, etc.)
-    const handleKeyDown = (e: KeyboardEvent) => {
+    // 3. ตรวจจับคีย์ลัดแคปหน้าจอ & DevTools (PrintScreen, Win+Shift+S, Mac screenshots, F12, Ctrl+Shift+I, etc.)
+    const checkScreenshotOrDevTools = (e: KeyboardEvent) => {
       if (stepRef.current !== 'quiz') return;
 
-      // ป้องกันการกด PrintScreen
-      if (e.key === 'PrintScreen') {
-        logCheat('screenshot', 'บันทึกภาพหน้าจอ (Screenshot)', 'กดปุ่ม PrintScreen เพื่อพยายามจับภาพโจทย์ข้อสอบ');
+      const isPrintScreen = e.key === 'PrintScreen' || e.keyCode === 44 || e.code === 'PrintScreen';
+      const isSnippingTool = (e.key === 's' || e.key === 'S') && (e.metaKey || e.ctrlKey) && e.shiftKey;
+      const isMacScreenshot = (e.metaKey && e.shiftKey && (e.key === '3' || e.key === '4' || e.key === '5'));
+
+      if (isPrintScreen || isSnippingTool || isMacScreenshot) {
         try {
-          navigator.clipboard.writeText(''); // เคลียร์คลิปบอร์ดทันที
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(''); // เคลียร์คลิปบอร์ดทันที ไม่ให้ติดภาพไป
+          }
         } catch {}
+        logCheat('screenshot', 'บันทึกภาพหน้าจอ (Screenshot)', 'ตรวจพบคีย์ลัดจับภาพหน้าจอ (PrintScreen / Snipping Tool / Screenshot shortcut)');
       }
 
-      // ป้องกัน Windows Snipping Tool (Win + Shift + S) หรือ DevTools (F12, Ctrl+Shift+I, Ctrl+U)
+      // ป้องกัน DevTools (F12, Ctrl+Shift+I, Ctrl+Shift+C, Ctrl+Shift+J, Ctrl+U)
       if (
         (e.key === 'F12') ||
         (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'i' || e.key === 'C' || e.key === 'c' || e.key === 'J' || e.key === 'j')) ||
@@ -143,6 +156,23 @@ export function App() {
       ) {
         e.preventDefault();
         logCheat('devtools', 'เปิดเครื่องมือตรวจสอบโค้ด (DevTools)', 'กดคีย์ลัดเปิด Developer Tools เพื่อตรวจสอบโค้ดหรือคำตอบ');
+      }
+    };
+
+    // เบราว์เซอร์ Chromium / Windows บางเวอร์ชัน PrintScreen ยิงเฉพาะ keyup หรือ keydown
+    const handleKeyDown = (e: KeyboardEvent) => {
+      checkScreenshotOrDevTools(e);
+    };
+
+    const handleKeyUp = (e: KeyboardEvent) => {
+      if (stepRef.current !== 'quiz') return;
+      if (e.key === 'PrintScreen' || e.keyCode === 44 || e.code === 'PrintScreen') {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText('');
+          }
+        } catch {}
+        logCheat('screenshot', 'บันทึกภาพหน้าจอ (Screenshot)', 'ตรวจพบคีย์ลัดจับภาพหน้าจอ (PrintScreen)');
       }
     };
 
@@ -157,12 +187,14 @@ export function App() {
     document.addEventListener('visibilitychange', handleVisibilityChange);
     window.addEventListener('blur', handleWindowBlur);
     window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keyup', handleKeyUp);
     document.addEventListener('contextmenu', handleContextMenu);
 
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('blur', handleWindowBlur);
       window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keyup', handleKeyUp);
       document.removeEventListener('contextmenu', handleContextMenu);
     };
   }, []);
