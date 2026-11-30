@@ -86,7 +86,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
     const headers = [
       'ลำดับ', 'วันที่ส่ง', 'ชื่อ-นามสกุล', 'รหัสนักศึกษา', 'ระดับชั้น', 'กลุ่มเรียน',
       'คะแนนรวม (50)', 'ร้อยละ (%)', 'ข้อถูก', 'ข้อผิด',
-      'จำนวนครั้งสลับจอ/แคปภาพ', 'บันทึกพฤติกรรมโกง',
+      'จำนวนครั้งที่ตรวจพบทุจริต', 'บันทึกพฤติกรรมทุจริต',
       'หน่วยที่ 1', 'หน่วยที่ 2', 'หน่วยที่ 3', 'หน่วยที่ 4', 'หน่วยที่ 5'
     ];
 
@@ -207,7 +207,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
         <div style={{ border: `1px solid ${suspiciousCount > 0 ? '#fecaca' : '#e9e9e7'}`, borderRadius: '4px', padding: '10px 12px', background: suspiciousCount > 0 ? '#fff5f5' : '#fafafa' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: suspiciousCount > 0 ? '#b91c1c' : '#787774', fontSize: '11px', marginBottom: '4px', whiteSpace: 'nowrap' }}>
             <AlertTriangle size={13} style={{ flexShrink: 0 }} />
-            <span>ตรวจพบสลับจอ</span>
+            <span>ตรวจพบทุจริต</span>
           </div>
           <div style={{ fontSize: '18px', fontWeight: 700, color: suspiciousCount > 0 ? '#dc2626' : '#16a34a', whiteSpace: 'nowrap' }}>
             {suspiciousCount} <span style={{ fontSize: '11px', fontWeight: 400, color: '#9b9a97' }}>คน</span>
@@ -297,7 +297,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
                           fontSize: '11px' 
                         }}>
                           <ShieldAlert size={12} />
-                          สลับ {item.tab_switch_count} ครั้ง
+                          พบทุจริต {item.tab_switch_count} ครั้ง
                         </span>
                       ) : (
                         <span style={{ 
@@ -378,7 +378,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
                   <span>รายงานการตรวจจับพฤติกรรม (Anti-Cheat Report)</span>
                 </div>
                 <span style={{ fontSize: '12px', fontWeight: 600, color: (selectedStudent.tab_switch_count || 0) > 0 ? '#dc2626' : '#16a34a' }}>
-                  {(selectedStudent.tab_switch_count || 0) > 0 ? `พบพฤติกรรมน่าสงสัย ${selectedStudent.tab_switch_count} ครั้ง` : 'ปกติ (ไม่พบการสลับจอ)'}
+                  {(selectedStudent.tab_switch_count || 0) > 0 ? `พบพฤติกรรมน่าสงสัย ${selectedStudent.tab_switch_count} ครั้ง` : 'ปกติ (ไม่พบพฤติกรรมทุจริต)'}
                 </span>
               </div>
               

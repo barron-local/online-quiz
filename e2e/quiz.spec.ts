@@ -236,15 +236,15 @@ test.describe('ระบบแบบทดสอบออนไลน์ (E2E Te
 
     // ตรวจสอบ Dashboard ของคุณครู
     await expect(page.getByText('ระบบรายงานผลการสอบ')).toBeVisible();
-    await expect(page.getByText('ตรวจพบสลับจอ/น่าสงสัย')).toBeVisible();
+    await expect(page.getByText('ตรวจพบทุจริต')).toBeVisible();
 
     // ค้นหานักเรียนคนนี้
     await page.getByPlaceholder('ค้นหาชื่อ หรือ รหัสนักศึกษา...').fill(testStudentId);
     
-    // ตรวจสอบข้อมูลในตารางว่าต้องมีแท็กสีแดง "สลับ"
+    // ตรวจสอบข้อมูลในตารางว่าต้องมีแท็กสีแดง "พบทุจริต"
     const studentRow = page.locator('tr').filter({ hasText: testStudentId });
     await expect(studentRow).toBeVisible();
-    await expect(studentRow).toContainText('สลับ');
+    await expect(studentRow).toContainText('พบทุจริต');
 
     // คลิกดูรายละเอียดเพื่อดู Log ทั้งหมด
     await studentRow.locator('button', { hasText: 'ดูคำตอบ' }).click();
